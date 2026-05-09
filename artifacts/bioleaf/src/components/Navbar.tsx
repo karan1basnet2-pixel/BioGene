@@ -1,6 +1,6 @@
 export default function Navbar({ onNavigate }: { onNavigate: (id: string) => void }) {
   return (
-    <nav className="bg-white border-b border-emerald-100 shadow-sm sticky top-0 z-50">
+    <nav className="bg-white border-b border-emerald-100 shadow-sm sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-x-3">
           <div className="w-10 h-10 bg-emerald-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-inner">
@@ -12,10 +12,11 @@ export default function Navbar({ onNavigate }: { onNavigate: (id: string) => voi
           </div>
         </div>
 
-        <div className="flex items-center gap-x-8 text-sm font-medium">
+        <div className="flex items-center gap-x-6 text-sm font-medium">
           {[
             { label: "Biophoto Sensor", id: "sensor" },
             { label: "Gene Simulation", id: "simulation" },
+            { label: "AI Chat", id: "chat" },
             { label: "About", id: "about" },
           ].map((link) => (
             <button
