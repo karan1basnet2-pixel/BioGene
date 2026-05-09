@@ -5,18 +5,30 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AnalyzePlantBody,
+  ErrorResponse,
+  HealthStatus,
+  LookupNcbiGeneParams,
+  NcbiGeneResult,
+  PlantAnalysisResult,
+  SimulateGenesBody,
+  SimulationResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +104,275 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Accepts a base64-encoded image and returns plant species, disease identification, and associated genes via AI vision + NCBI lookup
+ * @summary Analyze plant photo with AI
+ */
+export const getAnalyzePlantUrl = () => {
+  return `/api/plant/analyze`;
+};
+
+export const analyzePlant = async (
+  analyzePlantBody: AnalyzePlantBody,
+  options?: RequestInit,
+): Promise<PlantAnalysisResult> => {
+  return customFetch<PlantAnalysisResult>(getAnalyzePlantUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyzePlantBody),
+  });
+};
+
+export const getAnalyzePlantMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzePlant>>,
+    TError,
+    { data: BodyType<AnalyzePlantBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzePlant>>,
+  TError,
+  { data: BodyType<AnalyzePlantBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzePlant"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzePlant>>,
+    { data: BodyType<AnalyzePlantBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzePlant(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzePlantMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzePlant>>
+>;
+export type AnalyzePlantMutationBody = BodyType<AnalyzePlantBody>;
+export type AnalyzePlantMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Analyze plant photo with AI
+ */
+export const useAnalyzePlant = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzePlant>>,
+    TError,
+    { data: BodyType<AnalyzePlantBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzePlant>>,
+  TError,
+  { data: BodyType<AnalyzePlantBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzePlantMutationOptions(options));
+};
+
+/**
+ * Simulates 50-generation coevolution between plant resistance and pathogen virulence genes, enriched with real NCBI gene metadata
+ * @summary Run gene battle simulation
+ */
+export const getSimulateGenesUrl = () => {
+  return `/api/plant/simulate`;
+};
+
+export const simulateGenes = async (
+  simulateGenesBody: SimulateGenesBody,
+  options?: RequestInit,
+): Promise<SimulationResult> => {
+  return customFetch<SimulationResult>(getSimulateGenesUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(simulateGenesBody),
+  });
+};
+
+export const getSimulateGenesMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof simulateGenes>>,
+    TError,
+    { data: BodyType<SimulateGenesBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof simulateGenes>>,
+  TError,
+  { data: BodyType<SimulateGenesBody> },
+  TContext
+> => {
+  const mutationKey = ["simulateGenes"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof simulateGenes>>,
+    { data: BodyType<SimulateGenesBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return simulateGenes(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SimulateGenesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof simulateGenes>>
+>;
+export type SimulateGenesMutationBody = BodyType<SimulateGenesBody>;
+export type SimulateGenesMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Run gene battle simulation
+ */
+export const useSimulateGenes = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof simulateGenes>>,
+    TError,
+    { data: BodyType<SimulateGenesBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof simulateGenes>>,
+  TError,
+  { data: BodyType<SimulateGenesBody> },
+  TContext
+> => {
+  return useMutation(getSimulateGenesMutationOptions(options));
+};
+
+/**
+ * Searches NCBI Gene database for a specific gene name and returns metadata
+ * @summary Look up gene in NCBI database
+ */
+export const getLookupNcbiGeneUrl = (params: LookupNcbiGeneParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/ncbi/gene?${stringifiedParams}`
+    : `/api/ncbi/gene`;
+};
+
+export const lookupNcbiGene = async (
+  params: LookupNcbiGeneParams,
+  options?: RequestInit,
+): Promise<NcbiGeneResult> => {
+  return customFetch<NcbiGeneResult>(getLookupNcbiGeneUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getLookupNcbiGeneQueryKey = (params?: LookupNcbiGeneParams) => {
+  return [`/api/ncbi/gene`, ...(params ? [params] : [])] as const;
+};
+
+export const getLookupNcbiGeneQueryOptions = <
+  TData = Awaited<ReturnType<typeof lookupNcbiGene>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: LookupNcbiGeneParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof lookupNcbiGene>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getLookupNcbiGeneQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof lookupNcbiGene>>> = ({
+    signal,
+  }) => lookupNcbiGene(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof lookupNcbiGene>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type LookupNcbiGeneQueryResult = NonNullable<
+  Awaited<ReturnType<typeof lookupNcbiGene>>
+>;
+export type LookupNcbiGeneQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Look up gene in NCBI database
+ */
+
+export function useLookupNcbiGene<
+  TData = Awaited<ReturnType<typeof lookupNcbiGene>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: LookupNcbiGeneParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof lookupNcbiGene>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getLookupNcbiGeneQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

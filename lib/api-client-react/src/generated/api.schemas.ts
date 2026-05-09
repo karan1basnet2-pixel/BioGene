@@ -8,3 +8,99 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface AnalyzePlantBody {
+  /** Base64-encoded image data (without data URI prefix) */
+  imageBase64: string;
+  /** Image MIME type (e.g. image/jpeg) */
+  mimeType?: string;
+}
+
+export interface GeneInfo {
+  name: string;
+  description: string;
+  ncbiId?: string;
+  organism?: string;
+  function?: string;
+}
+
+export type PlantAnalysisResultSeverity =
+  (typeof PlantAnalysisResultSeverity)[keyof typeof PlantAnalysisResultSeverity];
+
+export const PlantAnalysisResultSeverity = {
+  Low: "Low",
+  Moderate: "Moderate",
+  High: "High",
+} as const;
+
+export interface PlantAnalysisResult {
+  plantSpecies: string;
+  plantCommonName: string;
+  confidence: number;
+  disease: string;
+  diseaseName: string;
+  severity: PlantAnalysisResultSeverity;
+  resistanceGenes: GeneInfo[];
+  virulenceGenes: GeneInfo[];
+  treatmentRecommendations: string[];
+  analysisNotes: string;
+}
+
+export interface SimulateGenesBody {
+  plantGene: string;
+  pathogenGene: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  plantStrength: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  pathogenStrength: number;
+  plantGenomeSize?: number;
+  pathogenGenomeSize?: number;
+}
+
+export interface GenerationDataPoint {
+  gen: number;
+  plant: number;
+  pathogen: number;
+}
+
+export interface SimulationResult {
+  plantWins: boolean;
+  riskScore: number;
+  plantAdvantage: number;
+  pathogenPressure: number;
+  generations: GenerationDataPoint[];
+  plantGeneInfo?: GeneInfo;
+  pathogenGeneInfo?: GeneInfo;
+  summary: string;
+}
+
+export interface NcbiGeneResult {
+  geneId: string;
+  name: string;
+  description: string;
+  organism: string;
+  summary?: string;
+  chromosomeLocation?: string;
+  otherAliases?: string[];
+}
+
+export type LookupNcbiGeneParams = {
+  /**
+   * Gene name to search (e.g. RPS2, AvrRpt2)
+   */
+  name: string;
+  /**
+   * Organism filter (e.g. arabidopsis, tomato)
+   */
+  organism?: string;
+};

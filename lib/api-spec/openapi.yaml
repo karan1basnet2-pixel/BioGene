@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: plant
+    description: Plant AI analysis and gene simulation
+  - name: ncbi
+    description: NCBI gene database queries
 paths:
   /healthz:
     get:
@@ -24,6 +28,98 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /plant/analyze:
+    post:
+      operationId: analyzePlant
+      tags: [plant]
+      summary: Analyze plant photo with AI
+      description: Accepts a base64-encoded image and returns plant species, disease identification, and associated genes via AI vision + NCBI lookup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzePlantBody"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlantAnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Analysis failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /plant/simulate:
+    post:
+      operationId: simulateGenes
+      tags: [plant]
+      summary: Run gene battle simulation
+      description: Simulates 50-generation coevolution between plant resistance and pathogen virulence genes, enriched with real NCBI gene metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateGenesBody"
+      responses:
+        "200":
+          description: Simulation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ncbi/gene:
+    get:
+      operationId: lookupNcbiGene
+      tags: [ncbi]
+      summary: Look up gene in NCBI database
+      description: Searches NCBI Gene database for a specific gene name and returns metadata
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Gene name to search (e.g. RPS2, AvrRpt2)
+        - name: organism
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Organism filter (e.g. arabidopsis, tomato)
+      responses:
+        "200":
+          description: Gene metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NcbiGeneResult"
+        "404":
+          description: Gene not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +130,175 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    AnalyzePlantBody:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded image data (without data URI prefix)
+        mimeType:
+          type: string
+          description: Image MIME type (e.g. image/jpeg)
+          default: image/jpeg
+      required:
+        - imageBase64
+
+    GeneInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        ncbiId:
+          type: string
+        organism:
+          type: string
+        function:
+          type: string
+      required:
+        - name
+        - description
+
+    PlantAnalysisResult:
+      type: object
+      properties:
+        plantSpecies:
+          type: string
+        plantCommonName:
+          type: string
+        confidence:
+          type: number
+        disease:
+          type: string
+        diseaseName:
+          type: string
+        severity:
+          type: string
+          enum: [Low, Moderate, High]
+        resistanceGenes:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneInfo"
+        virulenceGenes:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneInfo"
+        treatmentRecommendations:
+          type: array
+          items:
+            type: string
+        analysisNotes:
+          type: string
+      required:
+        - plantSpecies
+        - plantCommonName
+        - confidence
+        - disease
+        - diseaseName
+        - severity
+        - resistanceGenes
+        - virulenceGenes
+        - treatmentRecommendations
+        - analysisNotes
+
+    SimulateGenesBody:
+      type: object
+      properties:
+        plantGene:
+          type: string
+        pathogenGene:
+          type: string
+        plantStrength:
+          type: number
+          minimum: 1
+          maximum: 100
+        pathogenStrength:
+          type: number
+          minimum: 1
+          maximum: 100
+        plantGenomeSize:
+          type: number
+        pathogenGenomeSize:
+          type: number
+      required:
+        - plantGene
+        - pathogenGene
+        - plantStrength
+        - pathogenStrength
+
+    GenerationDataPoint:
+      type: object
+      properties:
+        gen:
+          type: number
+        plant:
+          type: number
+        pathogen:
+          type: number
+      required:
+        - gen
+        - plant
+        - pathogen
+
+    SimulationResult:
+      type: object
+      properties:
+        plantWins:
+          type: boolean
+        riskScore:
+          type: number
+        plantAdvantage:
+          type: number
+        pathogenPressure:
+          type: number
+        generations:
+          type: array
+          items:
+            $ref: "#/components/schemas/GenerationDataPoint"
+        plantGeneInfo:
+          $ref: "#/components/schemas/GeneInfo"
+        pathogenGeneInfo:
+          $ref: "#/components/schemas/GeneInfo"
+        summary:
+          type: string
+      required:
+        - plantWins
+        - riskScore
+        - plantAdvantage
+        - pathogenPressure
+        - generations
+        - summary
+
+    NcbiGeneResult:
+      type: object
+      properties:
+        geneId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        organism:
+          type: string
+        summary:
+          type: string
+        chromosomeLocation:
+          type: string
+        otherAliases:
+          type: array
+          items:
+            type: string
+      required:
+        - geneId
+        - name
+        - description
+        - organism

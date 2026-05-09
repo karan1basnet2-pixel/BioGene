@@ -14,3 +14,125 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Accepts a base64-encoded image and returns plant species, disease identification, and associated genes via AI vision + NCBI lookup
+ * @summary Analyze plant photo with AI
+ */
+export const analyzePlantBodyMimeTypeDefault = `image/jpeg`;
+
+export const AnalyzePlantBody = zod.object({
+  imageBase64: zod
+    .string()
+    .describe("Base64-encoded image data (without data URI prefix)"),
+  mimeType: zod
+    .string()
+    .default(analyzePlantBodyMimeTypeDefault)
+    .describe("Image MIME type (e.g. image\/jpeg)"),
+});
+
+export const AnalyzePlantResponse = zod.object({
+  plantSpecies: zod.string(),
+  plantCommonName: zod.string(),
+  confidence: zod.number(),
+  disease: zod.string(),
+  diseaseName: zod.string(),
+  severity: zod.enum(["Low", "Moderate", "High"]),
+  resistanceGenes: zod.array(
+    zod.object({
+      name: zod.string(),
+      description: zod.string(),
+      ncbiId: zod.string().optional(),
+      organism: zod.string().optional(),
+      function: zod.string().optional(),
+    }),
+  ),
+  virulenceGenes: zod.array(
+    zod.object({
+      name: zod.string(),
+      description: zod.string(),
+      ncbiId: zod.string().optional(),
+      organism: zod.string().optional(),
+      function: zod.string().optional(),
+    }),
+  ),
+  treatmentRecommendations: zod.array(zod.string()),
+  analysisNotes: zod.string(),
+});
+
+/**
+ * Simulates 50-generation coevolution between plant resistance and pathogen virulence genes, enriched with real NCBI gene metadata
+ * @summary Run gene battle simulation
+ */
+export const simulateGenesBodyPlantStrengthMax = 100;
+
+export const simulateGenesBodyPathogenStrengthMax = 100;
+
+export const SimulateGenesBody = zod.object({
+  plantGene: zod.string(),
+  pathogenGene: zod.string(),
+  plantStrength: zod.number().min(1).max(simulateGenesBodyPlantStrengthMax),
+  pathogenStrength: zod
+    .number()
+    .min(1)
+    .max(simulateGenesBodyPathogenStrengthMax),
+  plantGenomeSize: zod.number().optional(),
+  pathogenGenomeSize: zod.number().optional(),
+});
+
+export const SimulateGenesResponse = zod.object({
+  plantWins: zod.boolean(),
+  riskScore: zod.number(),
+  plantAdvantage: zod.number(),
+  pathogenPressure: zod.number(),
+  generations: zod.array(
+    zod.object({
+      gen: zod.number(),
+      plant: zod.number(),
+      pathogen: zod.number(),
+    }),
+  ),
+  plantGeneInfo: zod
+    .object({
+      name: zod.string(),
+      description: zod.string(),
+      ncbiId: zod.string().optional(),
+      organism: zod.string().optional(),
+      function: zod.string().optional(),
+    })
+    .optional(),
+  pathogenGeneInfo: zod
+    .object({
+      name: zod.string(),
+      description: zod.string(),
+      ncbiId: zod.string().optional(),
+      organism: zod.string().optional(),
+      function: zod.string().optional(),
+    })
+    .optional(),
+  summary: zod.string(),
+});
+
+/**
+ * Searches NCBI Gene database for a specific gene name and returns metadata
+ * @summary Look up gene in NCBI database
+ */
+export const LookupNcbiGeneQueryParams = zod.object({
+  name: zod.coerce
+    .string()
+    .describe("Gene name to search (e.g. RPS2, AvrRpt2)"),
+  organism: zod.coerce
+    .string()
+    .optional()
+    .describe("Organism filter (e.g. arabidopsis, tomato)"),
+});
+
+export const LookupNcbiGeneResponse = zod.object({
+  geneId: zod.string(),
+  name: zod.string(),
+  description: zod.string(),
+  organism: zod.string(),
+  summary: zod.string().optional(),
+  chromosomeLocation: zod.string().optional(),
+  otherAliases: zod.array(zod.string()).optional(),
+});
