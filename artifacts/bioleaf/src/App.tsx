@@ -53,7 +53,7 @@ function About() {
           Genomics Meets Artificial Intelligence
         </h2>
         <p className="text-emerald-700 text-lg leading-relaxed mb-10 max-w-3xl mx-auto">
-          BioLeaf AI combines computer vision, live NCBI gene data, and Flor's gene-for-gene model to give
+          BIO-GENE AI combines computer vision, live NCBI gene data, and Flor's gene-for-gene model to give
           farmers, researchers, and plant enthusiasts a scientifically rigorous window into plant immunity.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left mb-10">
@@ -124,7 +124,7 @@ function Footer() {
         <div className="flex items-center gap-x-3">
           <div className="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center text-xl">🌱</div>
           <div>
-            <span className="font-bold text-lg text-white">BioLeaf AI</span>
+            <span className="font-bold text-lg text-white">BIO-GENE AI</span>
             <span className="block text-xs text-emerald-400">Plant Guardian</span>
           </div>
         </div>
@@ -132,7 +132,7 @@ function Footer() {
           NCBI Gene Database • Flor (1955) Gene-for-Gene Model • GPT-5.1 Vision & Chat • Recharts
         </p>
         <div className="text-emerald-400 text-sm">
-          © 2026 BioLeaf AI. All rights reserved.
+          © 2026 BIO-GENE AI. All rights reserved.
         </div>
       </div>
     </footer>

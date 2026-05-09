@@ -7,8 +7,8 @@ export default function Navbar({ onNavigate }: { onNavigate: (id: string) => voi
             🌱
           </div>
           <div>
-            <span className="font-bold text-2xl tracking-tight text-emerald-800">BioLeaf</span>
-            <span className="text-emerald-600 text-sm font-medium block -mt-1">AI Plant Guardian</span>
+            <span className="font-bold text-2xl tracking-tight text-emerald-800">BIO-GENE AI</span>
+            <span className="text-emerald-600 text-sm font-medium block -mt-1">Plant Guardian</span>
           </div>
         </div>
 
